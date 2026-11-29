@@ -64,7 +64,7 @@ from frontend.ui.formatting import (
     parse_decimal_input,
     period_sort_tuple,
 )
-from frontend.ui.tokens import THEMES
+from frontend.ui.tokens import CHART_COLORS, THEMES
 
 FindingSeverity = Literal["Alta", "Média", "Baixa"]
 
@@ -1656,6 +1656,162 @@ def _severity_badge_html(severity: FindingSeverity, palette: dict[str, str]) -> 
     )
 
 
+def _build_svg_charts_section(
+    summary: ExecutiveReportSummary,
+    palette: dict[str, str],
+) -> str:
+    """Gera gráficos SVG autossuficientes para o relatório HTML (sem JS externo)."""
+    colors = CHART_COLORS["light"]
+    # 1. Gráfico de barras horizontais: Sem divergência × Exigem ação
+    total = max(summary.total_invoices, 1)
+    clean_count = summary.clean_invoices_count
+    action_count = summary.action_invoices_count
+    bar_w = 190.0
+    clean_w = round((clean_count / total) * bar_w, 1)
+    action_w = round((action_count / total) * bar_w, 1)
+    bars_svg = (
+        '<svg viewBox="0 0 320 135" width="100%" height="135" '
+        'xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Resumo das notas auditadas">'
+        f'<text x="0" y="16" font-size="11" font-weight="700" fill="{palette["text-primary"]}">'
+        "Resumo das notas auditadas</text>"
+        f'<text x="0" y="48" font-size="10.5" fill="{palette["text-secondary"]}">Conformes</text>'
+        f'<rect x="78" y="36" width="{bar_w}" height="16" rx="3" fill="{palette["bg-subtle"]}"/>'
+        f'<rect x="78" y="36" width="{clean_w}" height="16" rx="3" fill="{palette["ok-tx"]}"/>'
+        f'<text x="276" y="48" font-size="11" font-weight="700" '
+        f'fill="{palette["text-primary"]}">{clean_count}</text>'
+        f'<text x="0" y="84" font-size="10.5" fill="{palette["text-secondary"]}">Com ação</text>'
+        f'<rect x="78" y="72" width="{bar_w}" height="16" rx="3" fill="{palette["bg-subtle"]}"/>'
+        f'<rect x="78" y="72" width="{action_w}" height="16" rx="3" fill="{palette["bad-tx"]}"/>'
+        f'<text x="276" y="84" font-size="11" font-weight="700" '
+        f'fill="{palette["text-primary"]}">{action_count}</text>'
+        f'<text x="0" y="118" font-size="10" fill="{palette["text-secondary"]}">'
+        f"Total: {summary.total_invoices} nota(s) • "
+        f"Exposição: {_esc(format_brl(summary.exposure_total))}</text>"
+        "</svg>"
+    )
+
+    # 2. Gráfico em linha: Valor vigente × Valor cobrado por competência
+    rows = summary.competence_rows
+    if not rows:
+        timeline_svg = (
+            f'<div style="font-size:11px;color:{palette["text-secondary"]};padding:24px 0;">'
+            "Sem competências para exibir na linha do tempo.</div>"
+        )
+    else:
+        w, h = 560.0, 175.0
+        pad_l, pad_r, pad_t, pad_b = 64.0, 18.0, 28.0, 34.0
+        plot_w = w - pad_l - pad_r
+        plot_h = h - pad_t - pad_b
+        vals: list[float] = [float(r.charged_total) for r in rows] + [
+            float(r.expected_total) for r in rows if r.expected_total is not None
+        ]
+        y_min = min(vals) if vals else 0.0
+        y_max = max(vals) if vals else 1.0
+        if y_max <= y_min:
+            y_min = max(0.0, y_min * 0.8)
+            y_max = y_max * 1.2 + 1.0
+        else:
+            margin = (y_max - y_min) * 0.12
+            y_min = max(0.0, y_min - margin)
+            y_max = y_max + margin
+
+        def _x(idx: int) -> float:
+            if len(rows) == 1:
+                return pad_l + plot_w / 2.0
+            return pad_l + (idx / (len(rows) - 1)) * plot_w
+
+        def _y(val: float) -> float:
+            return pad_t + plot_h - ((val - y_min) / (y_max - y_min)) * plot_h
+
+        grid_lines: list[str] = []
+        for step in (0.0, 0.5, 1.0):
+            yv = y_min + step * (y_max - y_min)
+            yp = round(_y(yv), 1)
+            yv_lbl = _esc(format_brl(Decimal(str(round(yv, 2)))))
+            grid_lines.append(
+                f'<line x1="{pad_l}" y1="{yp}" x2="{w - pad_r}" y2="{yp}" '
+                f'stroke="{palette["border"]}" stroke-width="1" stroke-dasharray="2,2"/>'
+                f'<text x="{pad_l - 6}" y="{yp + 3}" text-anchor="end" font-size="9" '
+                f'fill="{palette["text-secondary"]}">{yv_lbl}</text>'
+            )
+
+        exp_pts = " ".join(
+            f"{round(_x(i), 1)},{round(_y(float(r.expected_total)), 1)}"
+            for i, r in enumerate(rows)
+            if r.expected_total is not None
+        )
+        chg_pts = " ".join(
+            f"{round(_x(i), 1)},{round(_y(float(r.charged_total)), 1)}" for i, r in enumerate(rows)
+        )
+        dots: list[str] = []
+        x_labels: list[str] = []
+        step_lbl = 1 if len(rows) <= 8 else 2
+        for i, r in enumerate(rows):
+            xi = round(_x(i), 1)
+            yc = round(_y(float(r.charged_total)), 1)
+            if r.expected_total is not None:
+                ye = round(_y(float(r.expected_total)), 1)
+                dots.append(f'<circle cx="{xi}" cy="{ye}" r="3" fill="{colors[0]}"/>')
+            has_div = r.tone == "bad" or (
+                r.difference_total is not None
+                and r.difference_total != Decimal("0.00")
+                and r.expected_total is not None
+            )
+            if has_div:
+                dots.append(
+                    f'<circle cx="{xi}" cy="{yc}" r="5.5" fill="{palette["bad-tx"]}" '
+                    f'stroke="{palette["bg-surface"]}" stroke-width="1.5"/>'
+                )
+            else:
+                dots.append(f'<circle cx="{xi}" cy="{yc}" r="3" fill="{colors[1]}"/>')
+            if i % step_lbl == 0 or i == len(rows) - 1:
+                x_labels.append(
+                    f'<text x="{xi}" y="{h - 10}" text-anchor="middle" font-size="9" '
+                    f'fill="{palette["text-secondary"]}">{_esc(r.competence_pt)}</text>'
+                )
+
+        exp_line = (
+            f'<polyline fill="none" stroke="{colors[0]}" stroke-width="2.2" points="{exp_pts}"/>'
+            if exp_pts
+            else ""
+        )
+        chg_line = (
+            f'<polyline fill="none" stroke="{colors[1]}" stroke-width="2.2" '
+            f'stroke-dasharray="5,3" points="{chg_pts}"/>'
+        )
+        timeline_svg = (
+            f'<svg viewBox="0 0 {int(w)} {int(h)}" width="100%" height="{int(h)}" '
+            'xmlns="http://www.w3.org/2000/svg" role="img" '
+            'aria-label="Linha do tempo valor vigente versus valor cobrado">'
+            f'<text x="0" y="14" font-size="11" font-weight="700" '
+            f'fill="{palette["text-primary"]}">'
+            "Linha do tempo: Valor vigente × Valor cobrado</text>"
+            f'<line x1="295" y1="10" x2="313" y2="10" stroke="{colors[0]}" stroke-width="2.2"/>'
+            f'<text x="317" y="13" font-size="9.5" '
+            f'fill="{palette["text-secondary"]}">Vigente</text>'
+            f'<line x1="365" y1="10" x2="383" y2="10" stroke="{colors[1]}" '
+            'stroke-width="2.2" stroke-dasharray="4,2"/>'
+            f'<text x="387" y="13" font-size="9.5" '
+            f'fill="{palette["text-secondary"]}">Cobrado</text>'
+            f'<circle cx="442" cy="10" r="4" fill="{palette["bad-tx"]}"/>'
+            f'<text x="450" y="13" font-size="9.5" '
+            f'fill="{palette["text-secondary"]}">Divergência</text>'
+            + "".join(grid_lines)
+            + exp_line
+            + chg_line
+            + "".join(dots)
+            + "".join(x_labels)
+            + "</svg>"
+        )
+
+    return (
+        '<div class="charts-grid">'
+        f'<div class="chart-card">{bars_svg}</div>'
+        f'<div class="chart-card">{timeline_svg}</div>'
+        "</div>"
+    )
+
+
 def build_printable_report_html(
     summary: ExecutiveReportSummary,
     *,
@@ -1785,6 +1941,7 @@ def build_printable_report_html(
             "</div>"
         )
     )
+    charts_section_html = _build_svg_charts_section(summary, palette)
     sections_html = ""
     if len(summary.contract_sections) > 1:
         parts: list[str] = []
@@ -1873,6 +2030,19 @@ def build_printable_report_html(
   }}
   .verdict-title {{ font-size: 15px; font-weight: 700; color: {v_tx}; margin-bottom: 6px; }}
   .verdict ul {{ margin: 0; padding-left: 18px; color: {palette["text-primary"]}; }}
+  .charts-grid {{
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 12px;
+    margin-bottom: 14px;
+    page-break-inside: avoid;
+  }}
+  .chart-card {{
+    border: 1px solid {palette["border"]};
+    border-radius: 4px;
+    padding: 10px 12px;
+    background: {palette["bg-surface"]};
+  }}
   table {{ width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 12px; }}
   th {{
     background: {palette["bg-subtle"]};
@@ -1967,6 +2137,8 @@ def build_printable_report_html(
   </div>
 
   {coverage_section_html}
+
+  {charts_section_html}
 
   <h2>Achados Priorizados por Gravidade</h2>
   <table>
