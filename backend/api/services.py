@@ -2521,6 +2521,42 @@ def _auto_link_extracted_amendments(
         )
         register_amendment(conn, created_amend)
         working_amendments.append(created_amend)
+        if relation is not RuleRelation.REVOKED:
+            later_same_target = sorted(
+                (
+                    idx_w
+                    for idx_w, item in enumerate(working_amendments[:-1])
+                    if item.affected_rule_id == target.id
+                    and item.effective_date > effective
+                    and (
+                        item.new_rule is None
+                        or (
+                            item.new_rule.rule_type is new_rule.rule_type
+                            and (
+                                new_rule.rule_type is not RuleType.ITEM_PRICE
+                                or normalize_item_key(item.new_rule.item_name) == new_item_key
+                            )
+                        )
+                    )
+                    and (
+                        new_rule.validity.end is None
+                        or new_rule.validity.end >= item.effective_date
+                    )
+                ),
+                key=lambda idx_w: (
+                    working_amendments[idx_w].effective_date,
+                    working_amendments[idx_w].id,
+                ),
+            )
+            prev_rule_id = new_rule.id
+            for idx_w in later_same_target:
+                later = working_amendments[idx_w]
+                relinked = later.model_copy(update={"affected_rule_id": prev_rule_id})
+                register_amendment(conn, relinked)
+                working_amendments[idx_w] = relinked
+                if relinked.new_rule is None or relinked.relation is RuleRelation.REVOKED:
+                    break
+                prev_rule_id = relinked.new_rule.id
         already_linked_new_ids.add(new_rule.id)
         base_rules = tuple(r for r in base_rules if r.id not in already_linked_new_ids)
         timeline_rules = apply_amendments(base_rules, working_amendments).rules
@@ -2612,7 +2648,7 @@ def ingest_uploaded_files(
         "BILLING": 3,
         "SKIPPED": 4,
     }
-    ordered = sorted(classified, key=lambda item: order_rank[item[3]])
+    ordered = sorted(classified, key=lambda item: (order_rank[item[3]], item[1].casefold()))
     outcomes: list[UploadedFileOutcome] = []
     affected_contract_ids: set[str] = set()
     imported_invoice_ids: list[str] = []
