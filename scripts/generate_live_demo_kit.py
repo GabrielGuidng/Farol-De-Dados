@@ -122,6 +122,10 @@ def generate_kit(target_dir: Path = OUTPUT_DIR) -> dict[str, Path]:
                         "Cláusula 4ª - Das Retenções Tributárias: Incidirão sobre cada nota "
                         "fiscal: 11% de INSS e 3% de ISS."
                     ),
+                    (
+                        "Cláusula 5ª - Do Pagamento: O pagamento será efetuado em até "
+                        "trinta dias corridos após o atesto da nota fiscal."
+                    ),
                 ],
             ]
         ),
