@@ -28,6 +28,7 @@ from backend.schemas import (
     ReviewStatus,
     ReviewTargetType,
 )
+from frontend.state import VIEW_BILLING
 from frontend.ui.components import (
     KpiItem,
     escape_text,
@@ -195,12 +196,19 @@ def _build_competence_chart(
     distinct_vals = {rec["valor"] for rec in line_records}
     zero_scale = len(distinct_vals) <= 1
 
+    click_sel = alt.selection_point(
+        name="competence_select",
+        fields=["competencia"],
+        on="click",
+    )
+
     base_lines = (
         alt.Chart(df_lines)
         .mark_line(
             strokeWidth=2.5,
             point=alt.OverlayMarkDef(filled=True, size=64),
         )
+        .add_params(click_sel)
         .encode(
             x=alt.X(
                 "competencia:N",
@@ -326,11 +334,46 @@ def _severity_badge_html(severity: FindingSeverity) -> str:
     return render_badge("info", "●", "Baixa")
 
 
+def _navigate_to_billing(query: str) -> None:
+    """Navega para Cobranças e Auditoria filtrando pela competência ou nota selecionada."""
+    st.session_state["billing_search_input"] = query
+    st.session_state["billing_cls_select"] = "Todas"
+    st.session_state["active_view"] = VIEW_BILLING
+    st.rerun()
+
+
+def _handle_competence_chart_select(event: object) -> None:
+    """Abre Cobranças e Auditoria quando o usuário clica em um ponto do gráfico."""
+    if not isinstance(event, dict):
+        return
+    selection = event.get("selection")
+    if not isinstance(selection, dict):
+        return
+    points = selection.get("competence_select")
+    if isinstance(points, list) and points:
+        first = points[0]
+        if isinstance(first, dict):
+            comp = first.get("competencia")
+            if isinstance(comp, str) and comp.strip():
+                _navigate_to_billing(comp.strip())
+
+
+@st.dialog("Relatório Executivo de Auditoria (HTML)", width="large")
+def _show_html_preview_dialog(html_content: str) -> None:
+    """Exibe o relatório executivo em HTML diretamente na tela sem exigir download."""
+    st.iframe(
+        html_content,
+        height=640,
+        alt="Pré-visualização do Relatório Executivo de Auditoria",
+    )
+
+
 def _render_executive_report_section(
     summary: ExecutiveReportSummary,
     *,
     audited_items: list[tuple[Invoice, StoredAudit]],
     scope_label: str,
+    section_key: str = "main",
 ) -> None:
     st.subheader("Relatório Executivo de Auditoria")
 
@@ -344,12 +387,21 @@ def _render_executive_report_section(
     xlsx_bytes = build_executive_xlsx_bytes(summary, audited_items)
     csv_bytes = build_executive_csv_bytes(summary)
 
-    e1, e2, e3, e4 = st.columns(4, gap="small")
+    key_suffix = "" if section_key == "main" else f"_{section_key}"
+    e1, e2, e3, e4, e5 = st.columns(5, gap="small")
     with e1:
         if st.button(
-            "Imprimir / Salvar PDF",
+            "Visualizar HTML",
             type="primary",
-            key="print_exec_report_btn",
+            icon=":material/visibility:",
+            key=f"preview_exec_html_btn{key_suffix}",
+            width="stretch",
+        ):
+            _show_html_preview_dialog(html_download)
+    with e2:
+        if st.button(
+            "Imprimir / Salvar PDF",
+            key=f"print_exec_report_btn{key_suffix}",
             width="stretch",
         ):
             st.session_state["dashboard_print_html"] = build_printable_report_html(
@@ -358,31 +410,31 @@ def _render_executive_report_section(
                 generated_at_br=generated_at_br,
                 auto_print=True,
             )
-    with e2:
+    with e3:
         st.download_button(
-            "Baixar HTML imprimível",
+            "Baixar HTML",
             data=html_download,
             file_name="relatorio_executivo_farol.html",
             mime="text/html",
-            key="download_exec_html_btn",
+            key=f"download_exec_html_btn{key_suffix}",
             width="stretch",
         )
-    with e3:
+    with e4:
         st.download_button(
             "Exportar Excel (.xlsx)",
             data=xlsx_bytes,
             file_name="relatorio_executivo_farol.xlsx",
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            key="download_exec_xlsx_btn",
+            key=f"download_exec_xlsx_btn{key_suffix}",
             width="stretch",
         )
-    with e4:
+    with e5:
         st.download_button(
             "Exportar CSV (.csv)",
             data=csv_bytes,
             file_name="achados_auditoria_farol.csv",
             mime="text/csv",
-            key="download_exec_csv_btn",
+            key=f"download_exec_csv_btn{key_suffix}",
             width="stretch",
         )
 
@@ -740,13 +792,19 @@ def render_dashboard_view(conn: sqlite3.Connection) -> None:
             key="chart_classifications",
         )
     with col_chart_comp:
-        st.altair_chart(
+        comp_chart_event = st.altair_chart(
             _build_competence_chart(summary.competence_rows, theme),
             theme=None,
             width="stretch",
             alt="Linha do tempo comparativa entre valor vigente e valor cobrado por competência",
+            on_select="rerun",
             key="chart_competence_values",
         )
+        _handle_competence_chart_select(comp_chart_event)
+    st.caption(
+        "Dica: clique em um ponto do gráfico acima para abrir os detalhes "
+        "da competência em Cobranças e Auditoria."
+    )
 
     st.divider()
     if len(summary.contract_sections) > 1:
@@ -767,13 +825,15 @@ def render_dashboard_view(conn: sqlite3.Connection) -> None:
                     f"({sec.contract.supplier_cnpj})"
                 )
                 if sec.summary.competence_rows:
-                    st.altair_chart(
+                    sec_chart_event = st.altair_chart(
                         _build_competence_chart(sec.summary.competence_rows, theme),
                         theme=None,
                         width="stretch",
                         alt=f"Linha do tempo de valores do contrato {sec.contract.id}",
+                        on_select="rerun",
                         key=f"chart_timeline_sec_{sec.contract.id}",
                     )
+                    _handle_competence_chart_select(sec_chart_event)
                 sec_items = [
                     pair for pair in audited_items if pair[0].contract_id == sec.contract.id
                 ]
@@ -781,6 +841,7 @@ def render_dashboard_view(conn: sqlite3.Connection) -> None:
                     sec.summary,
                     audited_items=sec_items,
                     scope_label=f"{sec.contract.id} — {sec.contract.supplier}",
+                    section_key=sec.contract.id,
                 )
     else:
         _render_executive_report_section(

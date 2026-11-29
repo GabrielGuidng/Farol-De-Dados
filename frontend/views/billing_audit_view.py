@@ -940,7 +940,7 @@ def render_billing_audit_view(conn: sqlite3.Connection) -> None:
             summary_txt,
         )
 
-    collapse_clean = len(filtered) > 3 and cls_choice == "Todas"
+    collapse_clean = len(filtered) > 3 and cls_choice == "Todas" and not q_norm
     clean_shown_header = False
 
     for inv, stored in filtered:
