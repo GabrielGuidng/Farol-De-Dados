@@ -66,9 +66,9 @@ def _active_theme_name() -> ThemeName:
 
 
 def _apply_chart_theme(
-    chart: alt.Chart | alt.LayerChart,
+    chart: alt.Chart | alt.LayerChart | alt.FacetChart,
     palette: dict[str, str],
-) -> alt.Chart | alt.LayerChart:
+) -> alt.Chart | alt.LayerChart | alt.FacetChart:
     return (
         chart.properties(usermeta={"embedOptions": {"actions": False}})
         .configure(background=palette["bg-surface"])
@@ -91,7 +91,7 @@ def _apply_chart_theme(
 def _build_classification_chart(
     counts: dict[AuditClassification, int],
     theme: ThemeName,
-) -> alt.Chart:
+) -> alt.Chart | alt.LayerChart | alt.FacetChart:
     palette = THEMES[theme]
     series_colors = CHART_COLORS[theme]
     color_by_cls: dict[AuditClassification, str] = {
@@ -132,7 +132,7 @@ def _build_classification_chart(
 def _build_competence_chart(
     rows: tuple[CompetenceSemaphoreRow, ...],
     theme: ThemeName,
-) -> alt.Chart | alt.LayerChart:
+) -> alt.Chart | alt.LayerChart | alt.FacetChart:
     palette = THEMES[theme]
     series_colors = CHART_COLORS[theme]
     ordered_periods = [row.competence_pt for row in rows]
@@ -264,7 +264,9 @@ def _build_competence_chart(
                 ],
             )
         )
-        chart: alt.Chart | alt.LayerChart = alt.layer(base_lines, div_points).properties(
+        chart: alt.Chart | alt.LayerChart | alt.FacetChart = alt.layer(
+            base_lines, div_points
+        ).properties(
             title="Linha do tempo: Valor vigente × Valor cobrado",
             height=245,
         )
@@ -276,7 +278,9 @@ def _build_competence_chart(
     return _apply_chart_theme(chart, palette)
 
 
-def _build_rules_overview_chart(rules: list[ContractRule], theme: ThemeName) -> alt.Chart:
+def _build_rules_overview_chart(
+    rules: list[ContractRule], theme: ThemeName
+) -> alt.Chart | alt.LayerChart | alt.FacetChart:
     palette = THEMES[theme]
     series_colors = CHART_COLORS[theme]
     ordered_statuses = (
