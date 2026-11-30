@@ -1,0 +1,5 @@
+numero;fornecedor;cnpj;contrato;emissao;competencia;total_nota;horas_medidas;descricao;quantidade;unidade;valor_unitario;valor_total
+304;CloudOps Servicos Digitais Ltda.;22.333.444/0001-81;CT-VAL-001;2026-06-30;2026-06;16.600,00;56;Mensalidade infraestrutura cloud;1;mes;15.000,00;15.000,00
+304;CloudOps Servicos Digitais Ltda.;22.333.444/0001-81;CT-VAL-001;2026-06-30;2026-06;16.600,00;56;Horas excedentes cloud;8;hora;200,00;1.600,00
+305;Predial Engenharia Ltda.;44.555.666/0001-81;CT-VAL-003;2026-04-30;2026-04;12.000,00;30;Mensalidade manutencao predial;1;mes;12.000,00;12.000,00
+306;Predial Engenharia Ltda.;44.555.666/0001-81;CT-VAL-003;2027-02-28;2027-02;12.000,00;;Mensalidade manutencao predial;1;mes;12.000,00;12.000,00

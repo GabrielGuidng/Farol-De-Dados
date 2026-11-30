@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <NFe>
+    <infNFe Id="NFe35261111222333000181550010000001011000001011" versao="4.00">
+      <ide><nNF>302</nNF><dhEmi>2026-09-30T10:00:00-03:00</dhEmi></ide>
+      <emit><CNPJ>22333444000181</CNPJ><xNome>CloudOps Servicos Digitais Ltda.</xNome></emit>
+      <det nItem="1">
+        <prod>
+          <xProd>Mensalidade infraestrutura cloud</xProd>
+          <uCom>mes</uCom>
+          <qCom>1</qCom>
+          <vUnCom>15000.00</vUnCom>
+          <vProd>15000.00</vProd>
+        </prod>
+      </det>
+      <total><ICMSTot><vNF>15000.00</vNF></ICMSTot></total>
+      <infAdic>
+        <infCpl>Contrato CT-VAL-001; Competencia 2026-09</infCpl>
+      </infAdic>
+    </infNFe>
+  </NFe>
+</nfeProc>

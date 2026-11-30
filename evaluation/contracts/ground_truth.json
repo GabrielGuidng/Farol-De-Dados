@@ -1,0 +1,94 @@
+{
+  "dataset": "Base Experimental Independente (CT-VAL-001, CT-VAL-002, CT-VAL-003)",
+  "inventory": {
+    "base_contracts_pdf": 2,
+    "base_contracts_docx": 1,
+    "amendments_pdf": 2,
+    "invoices_xml": 3,
+    "invoices_csv": 3,
+    "invoices_pdf": 2,
+    "total_documents": 13
+  },
+  "contracts_expected_rules": {
+    "ct_val_001_base.pdf": [
+      {
+        "rule_type": "MONTHLY_PRICE",
+        "value": "15000.00"
+      },
+      {
+        "rule_type": "FRANCHISE",
+        "quantity": "50"
+      },
+      {
+        "rule_type": "OVERAGE_PRICE",
+        "value": "200.00"
+      },
+      {
+        "rule_type": "ADJUSTMENT",
+        "index": "IGP-M"
+      }
+    ],
+    "ct_val_001_aditivo_01.pdf": [
+      {
+        "rule_type": "MONTHLY_PRICE",
+        "value": "16500.00",
+        "start": "2026-07-01"
+      }
+    ],
+    "ct_val_002_base.docx": [
+      {
+        "rule_type": "MONTHLY_PRICE",
+        "value": "8000.00"
+      },
+      {
+        "rule_type": "ADJUSTMENT",
+        "index": "IPCA"
+      }
+    ],
+    "ct_val_002_aditivo_01.pdf": [
+      {
+        "rule_type": "MONTHLY_PRICE",
+        "value": "7500.00",
+        "start": "2026-08-01"
+      }
+    ],
+    "ct_val_003_base.pdf": [
+      {
+        "rule_type": "MONTHLY_PRICE",
+        "value": "12000.00"
+      },
+      {
+        "rule_type": "FRANCHISE",
+        "quantity": "30"
+      },
+      {
+        "rule_type": "OVERAGE_PRICE",
+        "value": "180.00"
+      }
+    ]
+  },
+  "invoices_pdf_expected": {
+    "val_fatura_307.pdf": {
+      "number": "307",
+      "competence": "2026-11",
+      "total": "7500.00",
+      "contract_ref": "CT-VAL-002"
+    },
+    "val_fatura_308.pdf": {
+      "number": "308",
+      "competence": "2026-08",
+      "total": "12000.00",
+      "contract_ref": "CT-VAL-003"
+    }
+  },
+  "invoices_expected_classification": {
+    "301": "NO_DIVERGENCE",
+    "302": "DIVERGENCE",
+    "303": "DIVERGENCE",
+    "304": "DIVERGENCE",
+    "305": "NO_DIVERGENCE",
+    "306": "NEEDS_REVIEW",
+    "307": "NO_DIVERGENCE",
+    "308": "NEEDS_REVIEW"
+  }
+}
