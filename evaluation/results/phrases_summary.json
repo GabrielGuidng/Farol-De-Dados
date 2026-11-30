@@ -1,0 +1,40 @@
+{
+  "total_phrases": 60,
+  "dev": {
+    "n": 20,
+    "regex_exact": 10,
+    "regex_accuracy_pct": 50.0,
+    "jurista_exact": 20,
+    "jurista_accuracy_pct": 100.0,
+    "jurista_signaled_inconclusive": 0,
+    "jurista_omissions": 0,
+    "jurista_silent_errors": 0
+  },
+  "val": {
+    "n": 40,
+    "regex_exact": 24,
+    "regex_accuracy_pct": 60.0,
+    "jurista_exact": 38,
+    "jurista_accuracy_pct": 95.0,
+    "jurista_signaled_inconclusive": 0,
+    "jurista_omissions": 2,
+    "jurista_silent_errors": 0
+  },
+  "all": {
+    "n": 60,
+    "regex_exact": 34,
+    "regex_accuracy_pct": 56.67,
+    "jurista_exact": 58,
+    "jurista_accuracy_pct": 96.67,
+    "jurista_signaled_inconclusive": 0,
+    "jurista_omissions": 2,
+    "jurista_silent_errors": 0
+  },
+  "telemetry": {
+    "calls_ok": 73,
+    "fallback_errors": 8,
+    "avg_latency_s": 1.756,
+    "total_input_tokens": 77077,
+    "total_output_tokens": 10965
+  }
+}

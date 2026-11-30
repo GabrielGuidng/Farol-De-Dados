@@ -1,0 +1,61 @@
+id,split,expected_type,expected_value,regex_type,regex_value,regex_exact,jurista_outcome,jurista_detail
+D01,dev,MONTHLY_PRICE,10800.00,MONTHLY_PRICE,10000.00,False,EXACT,Extração exata e ancorada.
+D02,dev,MONTHLY_PRICE,13750.00,MONTHLY_PRICE,12500.00,False,EXACT,Extração exata e ancorada.
+D03,dev,MONTHLY_PRICE,10500.00,MONTHLY_PRICE,10800.00,False,EXACT,Extração exata e ancorada.
+D04,dev,MONTHLY_PRICE,8640.00,MONTHLY_PRICE,8000.00,False,EXACT,Extração exata e ancorada.
+D05,dev,MONTHLY_PRICE,22500.00,MONTHLY_PRICE,25000.00,False,EXACT,Extração exata e ancorada.
+D06,dev,MONTHLY_PRICE,14200.00,MONTHLY_PRICE,14200.00,True,EXACT,Extração exata e ancorada.
+D07,dev,MONTHLY_PRICE,9500.00,MONTHLY_PRICE,9500.00,True,EXACT,Extração exata e ancorada.
+D08,dev,MONTHLY_PRICE,18000.00,MONTHLY_PRICE,18000.00,True,EXACT,Extração exata e ancorada.
+D09,dev,MONTHLY_PRICE,7200.00,MONTHLY_PRICE,7200.00,True,EXACT,Extração exata e ancorada.
+D10,dev,FRANCHISE,60,FRANCHISE,40,False,EXACT,Extração exata e ancorada.
+D11,dev,FRANCHISE,45,FRANCHISE,45,True,EXACT,Extração exata e ancorada.
+D12,dev,FRANCHISE,80,FRANCHISE,100,False,EXACT,Extração exata e ancorada.
+D13,dev,OVERAGE_PRICE,175.00,OVERAGE_PRICE,150.00,False,EXACT,Extração exata e ancorada.
+D14,dev,OVERAGE_PRICE,210.00,OVERAGE_PRICE,210.00,True,EXACT,Extração exata e ancorada.
+D15,dev,OVERAGE_PRICE,160.00,OVERAGE_PRICE,180.00,False,EXACT,Extração exata e ancorada.
+D16,dev,EXTENSION,2027-12-31,EXTENSION,2027-12-31,True,EXACT,Extração exata e ancorada.
+D17,dev,EXTENSION,2027-06-30,EXTENSION,2027-06-30,True,EXACT,Extração exata e ancorada.
+D18,dev,ADJUSTMENT,IPCA,ADJUSTMENT,IPCA,True,EXACT,Extração exata e ancorada.
+D19,dev,ADJUSTMENT,INPC,ADJUSTMENT,IGP-M,False,EXACT,Extração exata e ancorada.
+D20,dev,NONE,,NONE,,True,EXACT,Nenhuma regra extraída conforme esperado.
+V01,val,MONTHLY_PRICE,16500.00,MONTHLY_PRICE,15000.00,False,EXACT,Extração exata e ancorada.
+V02,val,MONTHLY_PRICE,17500.00,MONTHLY_PRICE,20000.00,False,EXACT,Extração exata e ancorada.
+V03,val,MONTHLY_PRICE,7100.00,MONTHLY_PRICE,6400.00,False,EXACT,Extração exata e ancorada.
+V04,val,MONTHLY_PRICE,29800.00,MONTHLY_PRICE,32000.00,False,EXACT,Extração exata e ancorada.
+V05,val,MONTHLY_PRICE,10600.00,MONTHLY_PRICE,11200.00,False,EXACT,Extração exata e ancorada.
+V06,val,MONTHLY_PRICE,4950.00,MONTHLY_PRICE,4500.00,False,EXACT,Extração exata e ancorada.
+V07,val,MONTHLY_PRICE,45000.00,MONTHLY_PRICE,50000.00,False,EXACT,Extração exata e ancorada.
+V08,val,MONTHLY_PRICE,9720.00,MONTHLY_PRICE,9000.00,False,EXACT,Extração exata e ancorada.
+V09,val,MONTHLY_PRICE,19400.00,MONTHLY_PRICE,19400.00,True,EXACT,Extração exata e ancorada.
+V10,val,MONTHLY_PRICE,13300.00,MONTHLY_PRICE,13300.00,True,EXACT,Extração exata e ancorada.
+V11,val,MONTHLY_PRICE,21000.00,MONTHLY_PRICE,21000.00,True,EXACT,Extração exata e ancorada.
+V12,val,MONTHLY_PRICE,8900.00,MONTHLY_PRICE,8900.00,True,EXACT,Extração exata e ancorada.
+V13,val,FRANCHISE,70,FRANCHISE,50,False,EXACT,Extração exata e ancorada.
+V14,val,FRANCHISE,35,FRANCHISE,35,True,EXACT,Extração exata e ancorada.
+V15,val,FRANCHISE,40,FRANCHISE,60,False,EXACT,Extração exata e ancorada.
+V16,val,FRANCHISE,90,FRANCHISE,90,True,OMISSION,Nenhuma regra extraída.
+V17,val,FRANCHISE,50,FRANCHISE,50,True,EXACT,Extração exata e ancorada.
+V18,val,FRANCHISE,120,FRANCHISE,120,True,OMISSION,Nenhuma regra extraída.
+V19,val,OVERAGE_PRICE,145.00,OVERAGE_PRICE,120.00,False,EXACT,Extração exata e ancorada.
+V20,val,OVERAGE_PRICE,220.00,OVERAGE_PRICE,250.00,False,EXACT,Extração exata e ancorada.
+V21,val,OVERAGE_PRICE,205.00,OVERAGE_PRICE,190.00,False,EXACT,Extração exata e ancorada.
+V22,val,OVERAGE_PRICE,165.00,OVERAGE_PRICE,165.00,True,EXACT,Extração exata e ancorada.
+V23,val,OVERAGE_PRICE,230.00,OVERAGE_PRICE,230.00,True,EXACT,Extração exata e ancorada.
+V24,val,OVERAGE_PRICE,155.00,OVERAGE_PRICE,140.00,False,EXACT,Extração exata e ancorada.
+V25,val,OVERAGE_PRICE,195.00,OVERAGE_PRICE,195.00,True,EXACT,Extração exata e ancorada.
+V26,val,EXTENSION,2027-12-31,EXTENSION,2027-12-31,True,EXACT,Extração exata e ancorada.
+V27,val,EXTENSION,2027-09-30,EXTENSION,2027-09-30,True,EXACT,Extração exata e ancorada.
+V28,val,EXTENSION,2028-03-31,EXTENSION,2028-03-31,True,EXACT,Extração exata e ancorada.
+V29,val,EXTENSION,2027-11-30,EXTENSION,2027-11-30,True,EXACT,Extração exata e ancorada.
+V30,val,EXTENSION,2028-02-28,EXTENSION,2028-02-28,True,EXACT,Extração exata e ancorada.
+V31,val,EXTENSION,2027-08-31,EXTENSION,2027-08-31,True,EXACT,Extração exata e ancorada.
+V32,val,ADJUSTMENT,IPCA,ADJUSTMENT,IPCA,True,EXACT,Extração exata e ancorada.
+V33,val,ADJUSTMENT,IPCA,ADJUSTMENT,IGP-M,False,EXACT,Extração exata e ancorada.
+V34,val,ADJUSTMENT,INPC,ADJUSTMENT,IPCA,False,EXACT,Extração exata e ancorada.
+V35,val,ADJUSTMENT,IGP-M,ADJUSTMENT,IGP-M,True,EXACT,Extração exata e ancorada.
+V36,val,ADJUSTMENT,IPC-FIPE,ADJUSTMENT,IPC-FIPE,True,EXACT,Extração exata e ancorada.
+V37,val,NONE,,NONE,,True,EXACT,Nenhuma regra extraída conforme esperado.
+V38,val,NONE,,NONE,,True,EXACT,Nenhuma regra extraída conforme esperado.
+V39,val,NONE,,NONE,,True,EXACT,Nenhuma regra extraída conforme esperado.
+V40,val,NONE,,NONE,,True,EXACT,Nenhuma regra extraída conforme esperado.

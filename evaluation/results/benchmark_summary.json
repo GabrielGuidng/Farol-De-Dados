@@ -1,0 +1,113 @@
+{
+  "executed_at": "2026-11-28T12:00:00+00:00",
+  "configured_model": "gemini-3.5-flash-lite",
+  "inventory": {
+    "base_contracts_pdf": 2,
+    "base_contracts_docx": 1,
+    "amendments_pdf": 2,
+    "invoices_xml": 3,
+    "invoices_csv": 3,
+    "invoices_pdf": 2,
+    "total_documents": 13
+  },
+  "extraction_accuracy": {
+    "jurista": {
+      "correct": 13,
+      "total": 13,
+      "pct": 100.0,
+      "retries": 0
+    },
+    "fiscal_pdf": {
+      "correct": 8,
+      "total": 8,
+      "pct": 100.0,
+      "retries": 0
+    },
+    "combined": {
+      "correct": 21,
+      "total": 21,
+      "pct": 100.0
+    }
+  },
+  "tradutor_retries": 0,
+  "flow_latency_avg_s": {
+    "flow_a_contract_or_amendment": 1.734,
+    "flow_b_xml_csv": 17.955,
+    "flow_b_pdf": 2.944
+  },
+  "calibration": [
+    {
+      "threshold": "0.75",
+      "total_invoices": 8,
+      "correct": 3,
+      "accuracy_pct": 37.5,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "needs_review_referrals": 7,
+      "silent_errors": 0
+    },
+    {
+      "threshold": "0.85",
+      "total_invoices": 8,
+      "correct": 3,
+      "accuracy_pct": 37.5,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "needs_review_referrals": 7,
+      "silent_errors": 0
+    },
+    {
+      "threshold": "0.90",
+      "total_invoices": 8,
+      "correct": 2,
+      "accuracy_pct": 25.0,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "needs_review_referrals": 8,
+      "silent_errors": 0
+    }
+  ],
+  "silent_errors_at_85_details": [],
+  "telemetry_by_stage": {
+    "jurista": {
+      "calls": 5,
+      "avg_latency_s": 1.723,
+      "avg_input_tokens": 1199.0,
+      "avg_output_tokens": 497.0,
+      "total_input_tokens": 5995,
+      "total_output_tokens": 2485
+    },
+    "fiscal": {
+      "calls": 2,
+      "avg_latency_s": 1.717,
+      "avg_input_tokens": 783.5,
+      "avg_output_tokens": 481.0,
+      "total_input_tokens": 1567,
+      "total_output_tokens": 962
+    },
+    "tradutor": {
+      "calls": 24,
+      "avg_latency_s": 2.34,
+      "avg_input_tokens": 540.6,
+      "avg_output_tokens": 164.2,
+      "total_input_tokens": 12975,
+      "total_output_tokens": 3942
+    },
+    "relatorio": {
+      "calls": 2,
+      "avg_latency_s": 4.753,
+      "avg_input_tokens": 530.0,
+      "avg_output_tokens": 169.5,
+      "total_input_tokens": 1060,
+      "total_output_tokens": 339
+    }
+  },
+  "total_calls_ok": 33,
+  "total_calls_fallback_errors": 3,
+  "models_used_ok": [
+    "gemini-3.5-flash-lite",
+    "gemini-3.6-flash"
+  ],
+  "total_input_tokens": 21597,
+  "total_output_tokens": 7728
+}
